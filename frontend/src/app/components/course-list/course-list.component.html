@@ -1,0 +1,42 @@
+
+<div class="toolbar">
+  <h2>My Courses</h2>
+  <button class="btn-primary add-course-btn" (click)="onAdd()">+ Add Course</button>
+</div>
+
+<div *ngIf="isLoading" class="loading-indicator">
+  <p>Loading courses...</p>
+</div>
+
+<app-course-form 
+  *ngIf="showForm" 
+  [course]="selectedCourse"
+  (save)="handleSave($event)"
+  (update)="handleUpdate($event)"
+  (cancel)="handleCancel()">
+</app-course-form>
+
+<div *ngIf="!isLoading && !showForm">
+  <div class="course-grid">
+    <div *ngFor="let course of courses$ | async; let i = index" 
+        class="course-card" 
+        [style.animation-delay.ms]="i * 100">
+      <div class="course-header">
+        <h3>{{ course.course_name }}</h3>
+      </div>
+      <div class="course-body">
+        <p><strong>Location:</strong> {{ course.location }}</p>
+        <p><strong>Day:</strong> {{ course.schedule.day_of_week }}</p>
+        <p><strong>Time:</strong> {{ course.schedule.start_time }} - {{ course.schedule.end_time }}</p>
+      </div>
+      <div class="course-actions">
+          <button class="btn-edit" (click)="onEdit(course, $event)">Edit</button>
+          <button class="btn-delete" (click)="deleteCourse(course.id, $event)">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!(courses$ | async)?.length" class="no-courses">
+    <p>No courses in your schedule. Add one to get started!</p>
+  </div>
+</div>
